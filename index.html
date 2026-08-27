@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BUBBO - Pisa SC</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, Helvetica, sans-serif;
+    background: linear-gradient(135deg, #071522, #0874c9);
+    color: white;
+}
+
+.container {
+    max-width: 900px;
+    margin: auto;
+    padding: 35px 20px;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.logo {
+    width: 85px;
+    height: 85px;
+    margin: auto;
+    border-radius: 50%;
+    background: white;
+    color: #0874c9;
+    border: 5px solid #0874c9;
+    outline: 3px solid white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 16px;
+    line-height: 1.05;
+}
+
+h1 {
+    font-size: 58px;
+    margin: 15px 0 0;
+    letter-spacing: 4px;
+}
+
+.subtitle {
+    font-size: 19px;
+    font-weight: bold;
+    margin-top: 5px;
+}
+
+.card {
+    background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.25);
+    border-radius: 25px;
+    padding: 25px;
+    backdrop-filter: blur(10px);
+}
+
+.label {
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.levels {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+}
+
+.level {
+    border: 0;
+    border-radius: 13px;
+    padding: 14px 8px;
+    background: rgba(255,255,255,.12);
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.level.active {
+    background: white;
+    color: #111;
+}
+
+#result {
+    background: white;
+    color: #111;
+    border-radius: 20px;
+    min-height: 180px;
+    margin: 25px 0;
+    padding: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 29px;
+    font-weight: 800;
+    line-height: 1.3;
+}
+
+.buttons {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 10px;
+}
+
+.btn {
+    border: 0;
+    border-radius: 14px;
+    padding: 17px 10px;
+    font-size: 17px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.generate {
+    background: white;
+    color: #111;
+}
+
+.five {
+    background: #0b83d5;
+    color: white;
+}
+
+.copy {
+    background: rgba(0,0,0,.35);
+    color: white;
+}
+
+.history {
+    margin-top: 25px;
+    display: none;
+}
+
+.history h2 {
+    font-size: 18px;
+}
+
+.history-item {
+    background: rgba(255,255,255,.1);
+    border-radius: 12px;
+    padding: 12px;
+    margin-top: 8px;
+    font-size: 14px;
+}
+
+@media(max-width:650px) {
+    .levels {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .buttons {
+        grid-template-columns: 1fr;
+    }
+
+    h1 {
+        font-size: 46px;
+    }
+
+    #result {
+        font-size: 24px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <div class="logo">
+        PISA<br>SC
+    </div>
+
+    <h1>BUBBO</h1>
+
+    <div class="subtitle">
+        Generatore automatico di commenti inutili sul Pisa SC
+    </div>
+</header>
+
+<div class="card">
+
+    <div class="label">
+        LIVELLO DI CATTIVERIA
+    </div>
+
+    <div class="levels">
+
+        <button class="level active" onclick="setLevel('ironico',this)">
+            😏 Ironico
+        </button>
+
+        <button class="level" onclick="setLevel('critico',this)">
+            😒 Critico
+        </button>
+
+        <button class="level" onclick="setLevel('incazzato',this)">
+            😡 Incazzato
+        </button>
+
+        <button class="level" onclick="setLevel('devastante',this)">
+            ☠️ Devastante
+        </button>
+
+    </div>
+
+    <div id="result">
+        Premi GENERA COMMENTO
+    </div>
+
+    <div class="buttons">
+
+        <button class="btn generate" onclick="generate()">
+            🔥 GENERA COMMENTO
+        </button>
+
+        <button class="btn five" onclick="generateFive()">
+            💥 GENERA 5
+        </button>
+
+        <button class="btn copy" onclick="copyComment()">
+            📋 COPIA
+        </button>
+
+    </div>
+
+    <div class="history" id="history">
+        <h2>Ultimi commenti</h2>
+        <div id="historyList"></div>
+    </div>
+
+</div>
+
+</div>
+
+
+<script>
+
+const subjects = [
+
+    "Giovannino",
+    "Babbo Giuseppe",
+    "Knaster",
+    "il DG",
+    "il DS",
+
+    "Caracciolo",
+    "il portiere",
+    "la difesa",
+    "il centrocampo",
+
+    "Canestrelli",
+    "Petagna",
+    "Meister",
+    "Rao",
+    "Tramoni"
+
+];
+
+
+const phrases = {
+
+ironico: [
+
+    "Fa cacare",
+    "Ci capisce poco",
+    "Non ne azzecca una",
+    "Sembra capitato lì per caso",
+    "Non è proprio il suo mestiere",
+    "Non è all’altezza"
+
+],
+
+critico: [
+
+    "Non sa cosa sta facendo",
+    "Ha sbagliato tutto",
+    "Non combina niente",
+    "Non è da Pisa",
+    "È impresentabile",
+    "Non sa giocare",
+    "Non ci capisce nulla"
+
+],
+
+incazzato: [
+
+    "Ha rovinato il Pisa",
+    "Non ci capisce nulla",
+    "Non ne azzecca una",
+    "È da cambiare subito",
+    "Continua a fare danni",
+    "Non sa giocare"
+
+],
+
+devastante: [
+
+    "È un disastro totale",
+    "Non ne azzecca mezza",
+    "Ha completamente perso la bussola",
+    "È una sciagura calcistica",
+    "Sembra non capire nemmeno dove si trova",
+    "Ha rovinato il Pisa"
+
+]
+
+};
+
+
+const middle = [
+
+    "e ogni volta riesce a complicare anche le cose semplici",
+    "e il Pisa ne paga puntualmente le conseguenze",
+    "e ogni partita sembra peggio della precedente",
+    "e ormai la pazienza è finita",
+    "e sul campo si vede una confusione totale",
+    "e il risultato si vede immediatamente",
+    "e di calcio, francamente, se ne vede pochino",
+    "e il Pisa meriterebbe decisamente di meglio"
+
+];
+
+
+const endings = [
+
+    "Così non si va da nessuna parte.",
+    "Una roba imbarazzante.",
+    "Peggio di così è difficile.",
+    "Complimenti, davvero.",
+    "Basta così.",
+    "Serve una svolta.",
+    "Non aggiungo altro.",
+    "Che tristezza.",
+    "Siamo messi bene.",
+    "E poi ci chiediamo perché perdiamo."
+
+];
+
+
+let currentLevel = "ironico";
+
+let lastComment = "";
+
+let history = [];
+
+
+function randomItem(array) {
+
+    return array[Math.floor(Math.random() * array.length)];
+
+}
+
+
+function setLevel(level, button) {
+
+    currentLevel = level;
+
+    document.querySelectorAll(".level").forEach(function(btn) {
+
+        btn.classList.remove("active");
+
+    });
+
+    button.classList.add("active");
+
+}
+
+
+function buildComment() {
+
+    const subject = randomItem(subjects);
+
+    const phrase = randomItem(phrases[currentLevel]);
+
+    const middleText = randomItem(middle);
+
+    const ending = randomItem(endings);
+
+    return subject + " — " +
+           phrase + ", " +
+           middleText + ". " +
+           ending;
+
+}
+
+
+function generate() {
+
+    lastComment = buildComment();
+
+    document.getElementById("result").textContent = lastComment;
+
+    addHistory(lastComment);
+
+}
+
+
+function generateFive() {
+
+    let comments = [];
+
+    for(let i = 0; i < 5; i++) {
+
+        comments.push(buildComment());
+
+    }
+
+    lastComment = comments.join("\n\n");
+
+    document.getElementById("result").innerHTML =
+        comments.map(function(comment, index) {
+
+            return "<div style='margin-bottom:16px'>" +
+                   (index + 1) +
+                   ". " +
+                   comment +
+                   "</div>";
+
+        }).join("");
+
+}
+
+
+function copyComment() {
+
+    if(!lastComment) {
+
+        return;
+
+    }
+
+    navigator.clipboard.writeText(lastComment);
+
+    const button = document.querySelector(".copy");
+
+    const oldText = button.textContent;
+
+    button.textContent = "✅ COPIATO!";
+
+    setTimeout(function() {
+
+        button.textContent = oldText;
+
+    }, 1200);
+
+}
+
+
+function addHistory(comment) {
+
+    history.unshift(comment);
+
+    if(history.length > 5) {
+
+        history.pop();
+
+    }
+
+    const box = document.getElementById("history");
+
+    const list = document.getElementById("historyList");
+
+    box.style.display = "block";
+
+    list.innerHTML = history.map(function(item) {
+
+        return "<div class='history-item'>" +
+               item +
+               "</div>";
+
+    }).join("");
+
+}
+
+</script>
+
+</body>
+</html>
